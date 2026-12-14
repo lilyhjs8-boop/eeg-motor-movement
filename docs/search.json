@@ -1,5 +1,12 @@
 [
   {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "Lily Hwang",
+    "section": "",
+    "text": "Lily is a third year neuroscience student at GWU from New York City. In her free time, Lily loves painting, dancing, and playing with her cat Kiwi."
+  },
+  {
     "objectID": "posts/post3/index.html",
     "href": "posts/post3/index.html",
     "title": "EEG Motor Movement Statistical Analysis",
@@ -70,13 +77,6 @@
     "text": "Limitations\nAdditionally, this observed difference could be influenced by other factors. EEG signals fluctuate naturally over time, so it may cause temporal variation. Physical fist movements can introduce electrical signals from nearby muscles into the EEG recording. Small differences in electrode positioning or skin contact may also influence recorded data activity. These factors matter because a difference in recorded voltage does not necessarily represent a meaningful change in neural activity caused by the task itself.\nAnother important consideration is the fact that all 15,328 observations come from a single participant’s EEG recording, limiting how well the findings can be generalized to other individuals. Furthermore, because the recording was sampled at 160 Hz, consecutive EEG measurements are closely related over time rather than independent observations. Since T0 and T1 occur in shared time blocks, randomly permuting individual measurement labels may violate the independence assumptions of the permutation test, making the p-value less reliable. Finally, C3 measures electrical activity at only one location over the left sensorimotor region, so a difference in average voltage at this electrode does not necessarily indicate a change in overall brain activity. Further research involving more participants and additional recording locations would help determine whether this difference is meaningful and consistent across individuals.\nOverall, my analysis found a statistically significant difference in average C3 EEG amplitude between resting and left-fist movement conditions, with the average amplitude being higher during movement. However, the relatively small difference compared to the overall variability in EEG measurements, along with the limitations of using data from only one participant and one electrode, makes the practical significance of this finding uncertain. Further research with more participants and additional EEG electrodes would be necessary to determine whether this difference reflects a consistent change in brain activity during movement."
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "Lily Hwang",
-    "section": "",
-    "text": "Lily is a third year neuroscience student at GWU from New York City. In her free time, Lily loves painting, dancing, and playing with her cat Kiwi."
-  },
-  {
     "objectID": "posts/post1/index.html",
     "href": "posts/post1/index.html",
     "title": "My First Post",
@@ -138,5 +138,12 @@
     "title": "EEG Motor Movement",
     "section": "",
     "text": "How does electrical activity in the brain change during different motor movement conditions?\n\n\n\n\n\n\n\n\n\nThis plot examines the C3 electrode specifically, which is located over the left sensorimotor cortex. The sensorimotor cortex is responsible for planning and executing voluntary motor movements. I found it interesting that the EEG amplitude fluctuates rapidly between positive and negative values rather than a consistent upwards/downwards trend. This demonstrates how dynamic neural activity can be even during a short recording period."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "DATS 1001 (Fall 2026): Data Science for All",
+    "section": "",
+    "text": "Hello!! Welcome to my first blog :3\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nEEG Motor Movement Statistical Analysis\n\n\n\n\n\n\n\n\nDec 2, 2026\n\n\nLily Hwang\n\n\n\n\n\n\n\n\n\n\n\n\nEEG Motor Movement\n\n\n\n\n\n\n\n\nOct 12, 2026\n\n\nLily Hwang\n\n\n\n\n\n\n\n\n\n\n\n\nMy First Post\n\n\n\n\n\n\n\n\nSep 8, 2026\n\n\n\n\n\nNo matching items"
   }
 ]

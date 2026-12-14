@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>DATS 1001</title>
+<link>https://your-website-url.example.com/</link>
+<atom:link href="https://your-website-url.example.com/index.xml" rel="self" type="application/rss+xml"/>
+<description>A blog built with Quarto</description>
+<generator>quarto-1.9.37</generator>
+<lastBuildDate>Wed, 02 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>EEG Motor Movement Statistical Analysis</title>
+  <dc:creator>Lily Hwang</dc:creator>
+  <link>https://your-website-url.example.com/posts/post3/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="research-question" class="level2">
+<h2 class="anchored" data-anchor-id="research-question">Research Question:</h2>
+<p><strong>Is there a difference in average EEG amplitude at electrode C3 between resting (T0) and left-fist (T1) movement conditions?</strong></p>
+<p>The data used in this analysis comes from the EEG Motor Movement/Imagery Dataset, publicly available through <a href="https://physionet.org/content/eegmmidb/1.0.0/S001/#files-panel">PhysioNet</a>. Specifically, I use Subject 1, Run 4, which contains EEG recordings during physical fist movements. Each row represents one EEG measurement taken at a single point in time, with the recording sampled at 160 Hz.</p>
+<p>For this analysis, I compare 10,080 observations from the resting condition (T0) and 5,248 observations from the left-fist movement condition (T1), giving me a total of 15,328 observations from one participant.</p>
+<p>An electroencephalogram measures electrical activity from the scalp using small sensors that detect voltage changes produced by populations of firing neurons. The C3 electrode sits over the left sensorimotor cortex, a brain region involved in planning and executing voluntary movements, directly associated with the right side of the body. Left-hand movement is more directly associated with the right sensorimotor cortex, near electrode C4. Therefore, the C3 electrode is not directly associated with left-hand movement. This is an important consideration when interpreting the results.</p>
+<p>In my previous post, the distributions of C3 amplitude across resting (T0), left-fist movement (T1), and right-fist movement (T2) looked broadly similar around 0 µV. Here, I focus on resting (T0) versus left-fist (T1) movement using a simulation-based permutation test in R with the infer package.</p>
+<p>The code loads the tidyverse and infer packages for data manipulation and simulation-based inference, reads BCI_EEG.csv from the post2 folder, renames C3.. to C3, and keeps only the T0 (rest) and T1 (left-fist movement) rows.</p>
+</section>
+<section id="t0-and-t1-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="t0-and-t1-comparison">T0 and T1 Comparison</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post3/index_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The boxplot shows that the distributions of C3 EEG amplitude during rest (T0) and left-fist movement (T1) are relatively similar. Both conditions have medians close to 0 µV, although T1 appears to have a slightly higher median. The interquartile ranges are also similar, suggesting that the middle 50% of EEG measurements have comparable variability across both conditions. Both groups contain numerous outliers on the positive and negative ends, indicating that some EEG measurements are considerably higher or lower than the majority of observations. Overall, the two distributions have similar spreads and shapes, with no obvious visual separation between the conditions. Although the average amplitude was 3.04 µV higher during left-fist movement, the boxplot suggests that this difference is relatively small compared to the overall variation in the measurements.</p>
+</section>
+<section id="statistical-method" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-method">Statistical Method</h2>
+<p>To test whether the average C3 signal differs between rest and left-fist movement, I use a permutation test (also called a randomization test) for a difference in means with the infer package in R.</p>
+</section>
+<section id="hypothesis" class="level2">
+<h2 class="anchored" data-anchor-id="hypothesis">Hypothesis</h2>
+<p>Null Hypothesis (H0): There is no difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).</p>
+<p>H0 : µ1 - µ2 = 0</p>
+<p>Alternative Hypothesis (HA): There is a difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).</p>
+<p>HA : µ1 - µ2 != 0</p>
+<p>In these hypotheses, µ1 represents the population mean C3 amplitude during left-fist movement (T1), while µ2 represents the population mean during rest (T0). The null hypothesis assumes that the two population means are equal, while the alternative hypothesis predicts that they differ in either direction.</p>
+</section>
+<section id="testing" class="level2">
+<h2 class="anchored" data-anchor-id="testing">Testing</h2>
+<p>A permutation test checks how unusual our actual difference looks compared with differences created purely by chance. First, we find the real difference between the average C3 amplitude during left-fist movement (T1) and rest (T0). Next, we scramble the T0 and T1 labels across the measurements and recalculate the difference in group averages, repeating that shuffle 5000 times, Those 5000 scrambled differences form a null distribution, which shows what differences look like when the task labels do not matter. Comparing our real observed difference against that distribution gives us a p-value.</p>
+<p>The code groups the data by task T0 and T1 to calculate each condition’s sample size, mean amplitude, and standard deviation, runs 5000 bootstrap resamples for each group, to get 95% confidence intervals for the means, and formats the results into a summarized table.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 6
+  task      n mean_C3 sd_C3 lower_CI upper_CI
+  &lt;chr&gt; &lt;int&gt;   &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
+1 T0    10080   0.561  51.1   -0.467     1.53
+2 T1     5248   3.60   51.3    2.25      4.98</code></pre>
+</div>
+</div>
+</section>
+<section id="bootstrap-interval" class="level2">
+<h2 class="anchored" data-anchor-id="bootstrap-interval">Bootstrap Interval</h2>
+<p>The 95% bootstrap confidence intervals for rest (T0) and left-fist movement (T1) do not overlap. The interval for rest ranges from -0.411 to 1.56 µV, while the interval for left-fist movement ranges from 2.24 to 4.98 µV. This suggests a difference between the estimated average C3 amplitudes of the two conditions. However, it is important to note that non-overlapping confidence intervals calculated separately for two groups are not the same as a confidence interval directly calculated for the difference between the two means.</p>
+<p>Before performing the permutation test, I first calculate the actual difference in average C3 EEG amplitude between the two conditions. I subtract the average amplitude during rest (T0) from the average amplitude during left-fist movement (T1). This gives me the observed difference that I will compare against the differences produced by random chance.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Response: C3 (numeric)
+Explanatory: task (factor)
+# A tibble: 1 × 1
+   stat
+  &lt;dbl&gt;
+1  3.04</code></pre>
+</div>
+</div>
+<p>The average C3 EEG amplitude during rest (T0) was 0.561 µV, compared to 3.60 µV during left-fist movement (T1). This represents an observed difference of 3.04 µV, indicating that average C3 amplitude was higher during left-fist movement.</p>
+<p>Next, I create a simulated distribution of differences in means to represent what we might observe if there were actually no relationship between the task condition and EEG amplitude. This code generates 5000 simulated differences in mean C3 amplitude by randomly shuffling the task labels T0 and T1. The resulting values are stored in a variable called null_distribution, which I will use to visualize the null distribution and calculate the p-value.</p>
+<p>Then, I create a histogram to visualize the 5000 simulated differences in means. Most of the simulated differences should be centered around zero because the permutation test assumes that task condition does not affect average C3 amplitude. The shaded areas show the simulated differences that are as extreme as, or more extreme than, my actual observed difference. This helps illustrate how unusual my result is under the null hypothesis.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post3/index_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<p>The permutation distribution is centered around zero, indicating that when the task labels are randomly shuffled, the differences in mean C3 amplitude are generally close to zero. However, my actual observed difference of 3.04 µV, represented by the red vertical line, falls far beyond the range of the simulated differences. This suggests that the observed difference is unlikely to have occurred by random chance under the null hypothesis. The positive difference also indicates that average C3 amplitude was higher during left-fist movement (T1) than during rest (T0).</p>
+<p>Finally, I calculate the p-value by comparing my observed difference in means against the simulated null distribution. The p-value represents how often the random permutations produced a difference at least as extreme as the one observed in my actual data, assuming the null hypothesis is true. Because my alternative hypothesis predicts that there could be a difference in either direction, I use a two-sided test.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 1
+  p_value
+    &lt;dbl&gt;
+1  0.0008</code></pre>
+</div>
+</div>
+</section>
+<section id="interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
+<p>The permutation test resulted in an estimated p-value of less than 0.001. This means none of the 5000 simulated differences were as extreme as the observed difference of 3.04 µV. Since this p-value is below my significance level of 0.05, I reject the null hypothesis. This suggests there is statistically significant evidence of a difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).</p>
+<p>Although the permutation test found a statistically significant difference (p &lt; 0.001), the practical significance of this result is less clear. The observed difference of 3.04 µV is relatively small compared to the standard deviation of approximately 51 µV in both conditions, meaning the difference between the group averages is small relative to the overall variation in EEG measurements. With thousands of observations, even a small difference can produce a very low p-value, so statistical significance does not necessarily indicate practical importance.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<p>Additionally, this observed difference could be influenced by other factors. EEG signals fluctuate naturally over time, so it may cause temporal variation. Physical fist movements can introduce electrical signals from nearby muscles into the EEG recording. Small differences in electrode positioning or skin contact may also influence recorded data activity. These factors matter because a difference in recorded voltage does not necessarily represent a meaningful change in neural activity caused by the task itself.</p>
+<p>Another important consideration is the fact that all 15,328 observations come from a single participant’s EEG recording, limiting how well the findings can be generalized to other individuals. Furthermore, because the recording was sampled at 160 Hz, consecutive EEG measurements are closely related over time rather than independent observations. Since T0 and T1 occur in shared time blocks, randomly permuting individual measurement labels may violate the independence assumptions of the permutation test, making the p-value less reliable. Finally, C3 measures electrical activity at only one location over the left sensorimotor region, so a difference in average voltage at this electrode does not necessarily indicate a change in overall brain activity. Further research involving more participants and additional recording locations would help determine whether this difference is meaningful and consistent across individuals.</p>
+<p>Overall, my analysis found a statistically significant difference in average C3 EEG amplitude between resting and left-fist movement conditions, with the average amplitude being higher during movement. However, the relatively small difference compared to the overall variability in EEG measurements, along with the limitations of using data from only one participant and one electrode, makes the practical significance of this finding uncertain. Further research with more participants and additional EEG electrodes would be necessary to determine whether this difference reflects a consistent change in brain activity during movement.</p>
+
+
+</section>
+
+ ]]></description>
+  <guid>https://your-website-url.example.com/posts/post3/</guid>
+  <pubDate>Wed, 02 Dec 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>EEG Motor Movement</title>
+  <dc:creator>Lily Hwang</dc:creator>
+  <link>https://your-website-url.example.com/posts/post2/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<p>For my dataset, I chose the EEG Motor Movement/Imagery Dataset, originally collected by W. A Sarnacki and researchers at the BCI Research and Development Program at the Wadsworth Center in Albany, New York. This research was conducted to examine further how brain activity relates to physical and imagined movements, and how it can be used to develop brain-computer interfaces (BCIs). This data set is publicly available through <a href="https://physionet.org/content/eegmmidb/1.0.0/S001/#files-panel">PhysioNet</a> The dataset’s original research publication can be found here <a href="http://www.ncbi.nlm.nih.gov/pubmed/15188875">Schalk</a></p>
+<p>This collection took place in upstate New York, and published in 2009, although the exact dates of the recordings are not specified. The complete dataset includes EEG recordings from 109 participants performing various movement-related tasks. For my analysis, I have stuck to one recording from one participant, specifically featuring a task that involves physically opening/closing the left or right fist.</p>
+<p>My data contains measurements from 64 electrodes positioned across the scalp, along with time measurements and a task annotation column. The EEG signals are measured in microvolts(µV), and the time is measured in milliseconds. Each observation represents a single time point in the recording, with EEG activity sampled 160 times per second. My converted dataset contains 20,000 observations and 66 variables.</p>
+<p>Because my dataset contains 20,000 observations from a single participant, the sample is not applicable to the general population. A larger and more diverse sample of participants would be necessary to make broader conclusions. I am interested in learning about the participants’ demographic background, exactly how their EEG signals were processed, and whether there are noticeable differences in neural activity during left fist vs right fist movements.</p>
+<p>I am particularly interested in this dataset because it is directly related to my interest in the neuroengineering field (utilizing neuroimaging to study neuromuscular injuries and developing brain-computer interfaces). By working with real EEG data, I hope to gain a better understanding of how neural activity can be analyzed and applied to neurotechnology. I also hope to use the skills and knowledge gained from this project as a foundation for future research/personal projects, as I am pursuing a career in this field!</p>
+<section id="question" class="level2">
+<h2 class="anchored" data-anchor-id="question">Question:</h2>
+<p>How does electrical activity in the brain change during different motor movement conditions?</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This plot examines the C3 electrode specifically, which is located over the left sensorimotor cortex. The sensorimotor cortex is responsible for planning and executing voluntary motor movements. I found it interesting that the EEG amplitude fluctuates rapidly between positive and negative values rather than a consistent upwards/downwards trend. This demonstrates how dynamic neural activity can be even during a short recording period.</p>
+<hr>
+</section>
+</section>
+<section id="variables" class="level1">
+<h1>Variables</h1>
+<p>This dataset contains continuous EEG recordings from 64 electrodes, along with the time of each observation and a categorical label identifying the task condition. For this analysis, I will focus primarily on the <code>C3</code> EEG channel, <code>time</code>, and <code>task</code>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>time</code></td>
+<td>Continuous</td>
+<td>Time of each EEG observation, measured in milliseconds (ms).</td>
+</tr>
+<tr class="even">
+<td><code>C3</code></td>
+<td>Continuous</td>
+<td>EEG amplitude recorded by the C3 electrode, located over the left sensorimotor region of the scalp, measured in microvolts (µV).</td>
+</tr>
+<tr class="odd">
+<td><code>task</code></td>
+<td>Categorical</td>
+<td>Identifies the recording condition: T0 (rest), T1 (left fist movement), T2 (right fist movement), or Unannotated.</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>C3</code> variable will allow me to examine how brain electrical activity changes over time and differs between movement conditions. The <code>task</code> variable will allow me to compare EEG activity during rest, left fist movement, and right fist movement. The unannotated samples will be kept separate from the actual task conditions.</p>
+</section>
+<section id="data-cleaning" class="level1">
+<h1>Data Cleaning</h1>
+<p>Before analyzing the dataset, I made two small adjustments to improve the accuracy of the data. I renamed the <code>C3..</code> column to <code>C3</code> to make it easier to reference in my code. I also checked the dataset for missing values, to which there were none to remove.</p>
+<section id="number-of-observations" class="level3">
+<h3 class="anchored" data-anchor-id="number-of-observations">Number of Observations</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 20000</code></pre>
+</div>
+</div>
+</section>
+<section id="missing-values" class="level3">
+<h3 class="anchored" data-anchor-id="missing-values">Missing Values</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+</div>
+</section>
+<section id="statistics" class="level3">
+<h3 class="anchored" data-anchor-id="statistics">Statistics</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  task            n
+  &lt;chr&gt;       &lt;int&gt;
+1 T0          10080
+2 T1           5248
+3 T2           4592
+4 Unannotated    80</code></pre>
+</div>
+</div>
+<p>Both of my original and final datasets contained 20,000 observations before and after cleaning. There were no missing values in the dataset, so I did not need to remove any rows or replace missing data. The final dataset contains 10,080 T0 observations, 5,248 T1 observations, 4,592 T2 observations, and 80 Unannotated observations. The 80 Unannotated observations are actual EEG measurements that fall between labeled task intervals, rather than missing values.</p>
+</section>
+</section>
+<section id="continuous-variables" class="level1">
+<h1>Continuous Variables</h1>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="mean" class="level3">
+<h3 class="anchored" data-anchor-id="mean">Mean</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.5557</code></pre>
+</div>
+</div>
+</section>
+<section id="standard-deviation" class="level3">
+<h3 class="anchored" data-anchor-id="standard-deviation">Standard Deviation</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 52.31369</code></pre>
+</div>
+</div>
+<p>The overall shape of this EEG amplitude distribution is roughly symmetric and bell-shaped, with most observations concentrated around zero. The mean, 1.5557 µV, represents the average EEG amplitude across all 20,000 observations and is highlighted by the yellow line. The median, 1 µV, is marked by the dashed black line. Since the distribution is roughly symmetrical, the mean is an appropriate measure of center, and the standard deviation is an appropriate measure of spread. The standard deviation was approximateky 52.3 µV, indicating the typical amount of variation around the mean. This histogram also shows that fewer observations occur at extreme positive and negative amplitudes.</p>
+</section>
+<section id="fivenum-summary" class="level3">
+<h3 class="anchored" data-anchor-id="fivenum-summary">Fivenum Summary</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -204  -33    1   35  214</code></pre>
+</div>
+</div>
+<p>Minimum : -204 µV</p>
+<p>First Quartile (Q1) : -33µV</p>
+<p>Median : 1 µV</p>
+<p>Third Quartile (Q3) : 35 µV</p>
+<p>Maximum : 214 µV</p>
+</section>
+<section id="outliers" class="level3">
+<h3 class="anchored" data-anchor-id="outliers">Outliers</h3>
+</section>
+<section id="lower-fence" class="level3">
+<h3 class="anchored" data-anchor-id="lower-fence">Lower Fence</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -135</code></pre>
+</div>
+</div>
+</section>
+<section id="upper-fence" class="level3">
+<h3 class="anchored" data-anchor-id="upper-fence">Upper Fence</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 137</code></pre>
+</div>
+</div>
+</section>
+<section id="number-of-potential-outliers" class="level3">
+<h3 class="anchored" data-anchor-id="number-of-potential-outliers">Number of Potential Outliers</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 267</code></pre>
+</div>
+</div>
+<p>The interquartile range was 68 µV. Using the 1.5 x IQR rule, the lower and upper outlier boundaries were -135 µV and 137 µV respectively. A total of 267 observations fell outside of these boundaries and were identified as potential outliers. These values represent unusually high or low EEG amplitudes compared to the middle 50% of observations, but it does not mean they are necessarily errors in the dataset.</p>
+</section>
+</section>
+<section id="categorical-variables" class="level1">
+<h1>Categorical Variables</h1>
+<p>My data has a meaningful categorical variable named <code>task</code>. This variable represents the four different EEG recording conditions. T0 is the resting condition, T1 is the left fist movement, T2 is the right fist movement, and the Unannotated do not have an assigned task condition.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The bar chart above shows that T0 (rest) accounts for the largest number of observations (50.4% of the dataset), followed by T1 (26.24%) and T2 (22.96%). The Unannotated category contains very few observations compared to the other conditions. It is the rarest because there are only 80 unannotated observations, which accounts for only 0.4% of the dataset. There were 15 T0 intervals, 8 T1 intervals, and 7 T2 intervals. This helps explain why T0 has approximately twice as many observations as either movement categories. Overall, I think the distribution was what I expected given that it was consistent with the structure of the EEG recordings.</p>
+</section>
+<section id="comparing-variables" class="level1">
+<h1>Comparing Variables</h1>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+  task        median   IQR     n
+  &lt;chr&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;
+1 T0              -1    67 10080
+2 T1               3    70  5248
+3 T2               2    72  4592
+4 Unannotated      0     0    80</code></pre>
+</div>
+</div>
+<p>Based on the boxplot, we can make observations about the median, spread (IQR) and outliers. The median amplitudes for T0 has a median very close to 0 µV. T1 and T2 have slightly positive medians of 3 and 2, respectively. Overall, the medians are all very close together, suggesting that the typical EEG amplitude does not differ substantially across the three task conditions. The boxes for T0, T1, and T2 are all similar in height, meaning their middle 50% of observations have a relatively similar amount of variation and have overall similar ranges as well. But T2 appears to have a slightly wider box/interquartile range, suggesting a somewhat greater variation in its middle 50% for that condition. All three task conditions have numerous outliers above and below their whiskers. T0 appears to have the most visibly plotted outliers, given the darker shaded points. Although it has the largest number of observations, we should not assume it has the greatest proportion of outliers just from the number of dots. These outliers represent unusually high positive or negative EEG amplitudes compared with the middle 50%. The Unannotated boxplot appears as nearly just a flat line around 0 µV. This category has only 80 observations compared with the thousands in the other categories. This explains why its distribution is far less representative, and drawing strong conclusions from this category should be avoided.</p>
+<hr>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<p>Overall, this analysis helped me to better understand how neural activity was measured across different movement conditions. I found that the distribution of EEG amplitude at electrode C3 was roughly symmetrical and centered close to 0 µV. I also learned that this dataset contained more resting T0 observations than left or right movement observations. When comparing EEG amplitudes across the three main task conditions, i found that their medians and overall spreads were very similar, although T2 had a slightly larger IQR than the other conditions. These findings suggest that the typical EEG amplitude at C3 does not differ substantially between rest and either movements. This helps address my initial question about whether EEG amplitude varies across different task conditions. Further analysis would be needed to draw concrete conclusions about meaningful differences in neural activity.</p>
+
+
+</section>
+
+ ]]></description>
+  <guid>https://your-website-url.example.com/posts/post2/</guid>
+  <pubDate>Mon, 12 Oct 2026 04:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>My First Post</title>
+  <link>https://your-website-url.example.com/posts/post1/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/post1/header.png" class="img-fluid figure-img"></p>
+<figcaption>headerimg</figcaption>
+</figure>
+</div>
+<section id="new-hobby-unlocked-crochet" class="level1">
+<h1>New Hobby Unlocked: Crochet</h1>
+<p>I started my first crochet project back in <em>2023</em>.</p>
+<section id="my-objectives-for-learning-crochet" class="level2">
+<h2 class="anchored" data-anchor-id="my-objectives-for-learning-crochet">My Objectives for Learning Crochet</h2>
+<ol type="1">
+<li>Be able to make <em>handmade</em> gifts for others</li>
+<li>Gain a new hobby that is tedious, yet rewarding</li>
+<li>Make <strong>useful</strong> things I could implement into my everyday life</li>
+</ol>
+</section>
+<section id="my-creations" class="level2">
+<h2 class="anchored" data-anchor-id="my-creations">My creations!</h2>
+<ul>
+<li><strong>Love letter envelope airpods case</strong> <img src="https://your-website-url.example.com/posts/post1/loveletter.png" class="img-fluid" style="width:70.0%" alt="image1"></li>
+<li><strong>Valentines day gifts for my friends</strong> <img src="https://your-website-url.example.com/posts/post1/pink.png" class="img-fluid" style="width:70.0%" alt="image2"> <img src="https://your-website-url.example.com/posts/post1/bluepurple.png" class="img-fluid" style="width:70.0%" alt="image3"></li>
+<li><strong>Miffy (bunny) stuffed pillow</strong> (i don’t have a proper photo..) <img src="https://your-website-url.example.com/posts/post1/miffy.png" class="img-fluid" style="width:70.0%" alt="image4"></li>
+<li><strong>Star beanie for my little sister</strong> <img src="https://your-website-url.example.com/posts/post1/front.png" class="img-fluid" style="width:75.0%" alt="image5"> <img src="https://your-website-url.example.com/posts/post1/side.png" class="img-fluid" style="width:75.0%" alt="image6"></li>
+</ul>
+</section>
+<section id="filet-crochet" class="level2">
+<h2 class="anchored" data-anchor-id="filet-crochet">Filet Crochet</h2>
+<p>After spending a few years doing traditional crochet, I discovered a new trending style of crochet called <em>Filet Crochet</em>. It requires a much thinner yarn and hook, and a very special pattern that differs from traditional crochet.</p>
+</section>
+<section id="examples" class="level2">
+<h2 class="anchored" data-anchor-id="examples">Examples</h2>
+<ul>
+<li><strong>Cat Bookmark</strong> <img src="https://your-website-url.example.com/posts/post1/bookmark.png" class="img-fluid" style="width:90.0%" alt="image7"></li>
+<li><strong>Hibiscus Flower</strong> <img src="https://your-website-url.example.com/posts/post1/hibiscus.png" class="img-fluid" style="width:90.0%" alt="image8"></li>
+</ul>
+</section>
+<section id="materials" class="level2">
+<h2 class="anchored" data-anchor-id="materials">Materials</h2>
+<ol type="1">
+<li>Size 10 yarn (I recommend Aunt Lydia’s)</li>
+<li>1.1-1.5 mm crochet hook</li>
+<li>Pattern of choice</li>
+</ol>
+</section>
+<section id="instructions-for-creating-a-simple-filet-crochet" class="level2">
+<h2 class="anchored" data-anchor-id="instructions-for-creating-a-simple-filet-crochet">Instructions for Creating a Simple Filet Crochet</h2>
+<p>To get an idea of how many squares you will need for each row, <code>multiply</code> the amount of squares in one row of the pattern <code>by two</code> and chain that amount. Then, chain <code>four</code> extra (+1, +3). Count <code>six squares</code> down from the last one you chained, and that is where you will place your first stitch!</p>
+<p>The general idea: Repeat a <code>standard single crochet</code> across the row.</p>
+<pre><code>Every empty square = skip one stitch
+Every filled square = don't skip the stitch (2 stitches to create one filled square)</code></pre>
+<p>To start a new row once you reach the end, turn your work around and <code>chain 3</code>. After you have completed the patterm, <code>slip stitch</code> into the nearest square to close off your work.</p>
+<p>I first learned how to filet crochet by following this tutorial on Youtube: <a href="https://youtu.be/LTDLvXqe06s?si=BxloxsvVShGLDZef">a beginner friendly filet crochet guide</a></p>
+
+
+</section>
+</section>
+
+ ]]></description>
+  <guid>https://your-website-url.example.com/posts/post1/</guid>
+  <pubDate>Tue, 08 Sep 2026 04:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>
