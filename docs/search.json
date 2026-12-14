@@ -1,0 +1,142 @@
+[
+  {
+    "objectID": "posts/post3/index.html",
+    "href": "posts/post3/index.html",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "",
+    "text": "Is there a difference in average EEG amplitude at electrode C3 between resting (T0) and left-fist (T1) movement conditions?\nThe data used in this analysis comes from the EEG Motor Movement/Imagery Dataset, publicly available through PhysioNet. Specifically, I use Subject 1, Run 4, which contains EEG recordings during physical fist movements. Each row represents one EEG measurement taken at a single point in time, with the recording sampled at 160 Hz.\nFor this analysis, I compare 10,080 observations from the resting condition (T0) and 5,248 observations from the left-fist movement condition (T1), giving me a total of 15,328 observations from one participant.\nAn electroencephalogram measures electrical activity from the scalp using small sensors that detect voltage changes produced by populations of firing neurons. The C3 electrode sits over the left sensorimotor cortex, a brain region involved in planning and executing voluntary movements, directly associated with the right side of the body. Left-hand movement is more directly associated with the right sensorimotor cortex, near electrode C4. Therefore, the C3 electrode is not directly associated with left-hand movement. This is an important consideration when interpreting the results.\nIn my previous post, the distributions of C3 amplitude across resting (T0), left-fist movement (T1), and right-fist movement (T2) looked broadly similar around 0 µV. Here, I focus on resting (T0) versus left-fist (T1) movement using a simulation-based permutation test in R with the infer package.\nThe code loads the tidyverse and infer packages for data manipulation and simulation-based inference, reads BCI_EEG.csv from the post2 folder, renames C3.. to C3, and keeps only the T0 (rest) and T1 (left-fist movement) rows."
+  },
+  {
+    "objectID": "posts/post3/index.html#research-question",
+    "href": "posts/post3/index.html#research-question",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "",
+    "text": "Is there a difference in average EEG amplitude at electrode C3 between resting (T0) and left-fist (T1) movement conditions?\nThe data used in this analysis comes from the EEG Motor Movement/Imagery Dataset, publicly available through PhysioNet. Specifically, I use Subject 1, Run 4, which contains EEG recordings during physical fist movements. Each row represents one EEG measurement taken at a single point in time, with the recording sampled at 160 Hz.\nFor this analysis, I compare 10,080 observations from the resting condition (T0) and 5,248 observations from the left-fist movement condition (T1), giving me a total of 15,328 observations from one participant.\nAn electroencephalogram measures electrical activity from the scalp using small sensors that detect voltage changes produced by populations of firing neurons. The C3 electrode sits over the left sensorimotor cortex, a brain region involved in planning and executing voluntary movements, directly associated with the right side of the body. Left-hand movement is more directly associated with the right sensorimotor cortex, near electrode C4. Therefore, the C3 electrode is not directly associated with left-hand movement. This is an important consideration when interpreting the results.\nIn my previous post, the distributions of C3 amplitude across resting (T0), left-fist movement (T1), and right-fist movement (T2) looked broadly similar around 0 µV. Here, I focus on resting (T0) versus left-fist (T1) movement using a simulation-based permutation test in R with the infer package.\nThe code loads the tidyverse and infer packages for data manipulation and simulation-based inference, reads BCI_EEG.csv from the post2 folder, renames C3.. to C3, and keeps only the T0 (rest) and T1 (left-fist movement) rows."
+  },
+  {
+    "objectID": "posts/post3/index.html#t0-and-t1-comparison",
+    "href": "posts/post3/index.html#t0-and-t1-comparison",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "T0 and T1 Comparison",
+    "text": "T0 and T1 Comparison\n\n\n\n\n\n\n\n\n\nThe boxplot shows that the distributions of C3 EEG amplitude during rest (T0) and left-fist movement (T1) are relatively similar. Both conditions have medians close to 0 µV, although T1 appears to have a slightly higher median. The interquartile ranges are also similar, suggesting that the middle 50% of EEG measurements have comparable variability across both conditions. Both groups contain numerous outliers on the positive and negative ends, indicating that some EEG measurements are considerably higher or lower than the majority of observations. Overall, the two distributions have similar spreads and shapes, with no obvious visual separation between the conditions. Although the average amplitude was 3.04 µV higher during left-fist movement, the boxplot suggests that this difference is relatively small compared to the overall variation in the measurements."
+  },
+  {
+    "objectID": "posts/post3/index.html#statistical-method",
+    "href": "posts/post3/index.html#statistical-method",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Statistical Method",
+    "text": "Statistical Method\nTo test whether the average C3 signal differs between rest and left-fist movement, I use a permutation test (also called a randomization test) for a difference in means with the infer package in R."
+  },
+  {
+    "objectID": "posts/post3/index.html#hypothesis",
+    "href": "posts/post3/index.html#hypothesis",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Hypothesis",
+    "text": "Hypothesis\nNull Hypothesis (H0): There is no difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).\nH0 : µ1 - µ2 = 0\nAlternative Hypothesis (HA): There is a difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).\nHA : µ1 - µ2 != 0\nIn these hypotheses, µ1 represents the population mean C3 amplitude during left-fist movement (T1), while µ2 represents the population mean during rest (T0). The null hypothesis assumes that the two population means are equal, while the alternative hypothesis predicts that they differ in either direction."
+  },
+  {
+    "objectID": "posts/post3/index.html#testing",
+    "href": "posts/post3/index.html#testing",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Testing",
+    "text": "Testing\nA permutation test checks how unusual our actual difference looks compared with differences created purely by chance. First, we find the real difference between the average C3 amplitude during left-fist movement (T1) and rest (T0). Next, we scramble the T0 and T1 labels across the measurements and recalculate the difference in group averages, repeating that shuffle 5000 times, Those 5000 scrambled differences form a null distribution, which shows what differences look like when the task labels do not matter. Comparing our real observed difference against that distribution gives us a p-value.\nThe code groups the data by task T0 and T1 to calculate each condition’s sample size, mean amplitude, and standard deviation, runs 5000 bootstrap resamples for each group, to get 95% confidence intervals for the means, and formats the results into a summarized table.\n\n\n# A tibble: 2 × 6\n  task      n mean_C3 sd_C3 lower_CI upper_CI\n  &lt;chr&gt; &lt;int&gt;   &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;\n1 T0    10080   0.561  51.1   -0.467     1.53\n2 T1     5248   3.60   51.3    2.25      4.98"
+  },
+  {
+    "objectID": "posts/post3/index.html#bootstrap-interval",
+    "href": "posts/post3/index.html#bootstrap-interval",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Bootstrap Interval",
+    "text": "Bootstrap Interval\nThe 95% bootstrap confidence intervals for rest (T0) and left-fist movement (T1) do not overlap. The interval for rest ranges from -0.411 to 1.56 µV, while the interval for left-fist movement ranges from 2.24 to 4.98 µV. This suggests a difference between the estimated average C3 amplitudes of the two conditions. However, it is important to note that non-overlapping confidence intervals calculated separately for two groups are not the same as a confidence interval directly calculated for the difference between the two means.\nBefore performing the permutation test, I first calculate the actual difference in average C3 EEG amplitude between the two conditions. I subtract the average amplitude during rest (T0) from the average amplitude during left-fist movement (T1). This gives me the observed difference that I will compare against the differences produced by random chance.\n\n\nResponse: C3 (numeric)\nExplanatory: task (factor)\n# A tibble: 1 × 1\n   stat\n  &lt;dbl&gt;\n1  3.04\n\n\nThe average C3 EEG amplitude during rest (T0) was 0.561 µV, compared to 3.60 µV during left-fist movement (T1). This represents an observed difference of 3.04 µV, indicating that average C3 amplitude was higher during left-fist movement.\nNext, I create a simulated distribution of differences in means to represent what we might observe if there were actually no relationship between the task condition and EEG amplitude. This code generates 5000 simulated differences in mean C3 amplitude by randomly shuffling the task labels T0 and T1. The resulting values are stored in a variable called null_distribution, which I will use to visualize the null distribution and calculate the p-value.\nThen, I create a histogram to visualize the 5000 simulated differences in means. Most of the simulated differences should be centered around zero because the permutation test assumes that task condition does not affect average C3 amplitude. The shaded areas show the simulated differences that are as extreme as, or more extreme than, my actual observed difference. This helps illustrate how unusual my result is under the null hypothesis."
+  },
+  {
+    "objectID": "posts/post3/index.html#results",
+    "href": "posts/post3/index.html#results",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Results",
+    "text": "Results\nThe permutation distribution is centered around zero, indicating that when the task labels are randomly shuffled, the differences in mean C3 amplitude are generally close to zero. However, my actual observed difference of 3.04 µV, represented by the red vertical line, falls far beyond the range of the simulated differences. This suggests that the observed difference is unlikely to have occurred by random chance under the null hypothesis. The positive difference also indicates that average C3 amplitude was higher during left-fist movement (T1) than during rest (T0).\nFinally, I calculate the p-value by comparing my observed difference in means against the simulated null distribution. The p-value represents how often the random permutations produced a difference at least as extreme as the one observed in my actual data, assuming the null hypothesis is true. Because my alternative hypothesis predicts that there could be a difference in either direction, I use a two-sided test.\n\n\n# A tibble: 1 × 1\n  p_value\n    &lt;dbl&gt;\n1  0.0008"
+  },
+  {
+    "objectID": "posts/post3/index.html#interpretation",
+    "href": "posts/post3/index.html#interpretation",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Interpretation",
+    "text": "Interpretation\nThe permutation test resulted in an estimated p-value of less than 0.001. This means none of the 5000 simulated differences were as extreme as the observed difference of 3.04 µV. Since this p-value is below my significance level of 0.05, I reject the null hypothesis. This suggests there is statistically significant evidence of a difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).\nAlthough the permutation test found a statistically significant difference (p &lt; 0.001), the practical significance of this result is less clear. The observed difference of 3.04 µV is relatively small compared to the standard deviation of approximately 51 µV in both conditions, meaning the difference between the group averages is small relative to the overall variation in EEG measurements. With thousands of observations, even a small difference can produce a very low p-value, so statistical significance does not necessarily indicate practical importance."
+  },
+  {
+    "objectID": "posts/post3/index.html#limitations",
+    "href": "posts/post3/index.html#limitations",
+    "title": "EEG Motor Movement Statistical Analysis",
+    "section": "Limitations",
+    "text": "Limitations\nAdditionally, this observed difference could be influenced by other factors. EEG signals fluctuate naturally over time, so it may cause temporal variation. Physical fist movements can introduce electrical signals from nearby muscles into the EEG recording. Small differences in electrode positioning or skin contact may also influence recorded data activity. These factors matter because a difference in recorded voltage does not necessarily represent a meaningful change in neural activity caused by the task itself.\nAnother important consideration is the fact that all 15,328 observations come from a single participant’s EEG recording, limiting how well the findings can be generalized to other individuals. Furthermore, because the recording was sampled at 160 Hz, consecutive EEG measurements are closely related over time rather than independent observations. Since T0 and T1 occur in shared time blocks, randomly permuting individual measurement labels may violate the independence assumptions of the permutation test, making the p-value less reliable. Finally, C3 measures electrical activity at only one location over the left sensorimotor region, so a difference in average voltage at this electrode does not necessarily indicate a change in overall brain activity. Further research involving more participants and additional recording locations would help determine whether this difference is meaningful and consistent across individuals.\nOverall, my analysis found a statistically significant difference in average C3 EEG amplitude between resting and left-fist movement conditions, with the average amplitude being higher during movement. However, the relatively small difference compared to the overall variability in EEG measurements, along with the limitations of using data from only one participant and one electrode, makes the practical significance of this finding uncertain. Further research with more participants and additional EEG electrodes would be necessary to determine whether this difference reflects a consistent change in brain activity during movement."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "Lily Hwang",
+    "section": "",
+    "text": "Lily is a third year neuroscience student at GWU from New York City. In her free time, Lily loves painting, dancing, and playing with her cat Kiwi."
+  },
+  {
+    "objectID": "posts/post1/index.html",
+    "href": "posts/post1/index.html",
+    "title": "My First Post",
+    "section": "",
+    "text": "headerimg"
+  },
+  {
+    "objectID": "posts/post1/index.html#my-objectives-for-learning-crochet",
+    "href": "posts/post1/index.html#my-objectives-for-learning-crochet",
+    "title": "My First Post",
+    "section": "My Objectives for Learning Crochet",
+    "text": "My Objectives for Learning Crochet\n\nBe able to make handmade gifts for others\nGain a new hobby that is tedious, yet rewarding\nMake useful things I could implement into my everyday life"
+  },
+  {
+    "objectID": "posts/post1/index.html#my-creations",
+    "href": "posts/post1/index.html#my-creations",
+    "title": "My First Post",
+    "section": "My creations!",
+    "text": "My creations!\n\nLove letter envelope airpods case \nValentines day gifts for my friends  \nMiffy (bunny) stuffed pillow (i don’t have a proper photo..) \nStar beanie for my little sister"
+  },
+  {
+    "objectID": "posts/post1/index.html#filet-crochet",
+    "href": "posts/post1/index.html#filet-crochet",
+    "title": "My First Post",
+    "section": "Filet Crochet",
+    "text": "Filet Crochet\nAfter spending a few years doing traditional crochet, I discovered a new trending style of crochet called Filet Crochet. It requires a much thinner yarn and hook, and a very special pattern that differs from traditional crochet."
+  },
+  {
+    "objectID": "posts/post1/index.html#examples",
+    "href": "posts/post1/index.html#examples",
+    "title": "My First Post",
+    "section": "Examples",
+    "text": "Examples\n\nCat Bookmark \nHibiscus Flower"
+  },
+  {
+    "objectID": "posts/post1/index.html#materials",
+    "href": "posts/post1/index.html#materials",
+    "title": "My First Post",
+    "section": "Materials",
+    "text": "Materials\n\nSize 10 yarn (I recommend Aunt Lydia’s)\n1.1-1.5 mm crochet hook\nPattern of choice"
+  },
+  {
+    "objectID": "posts/post1/index.html#instructions-for-creating-a-simple-filet-crochet",
+    "href": "posts/post1/index.html#instructions-for-creating-a-simple-filet-crochet",
+    "title": "My First Post",
+    "section": "Instructions for Creating a Simple Filet Crochet",
+    "text": "Instructions for Creating a Simple Filet Crochet\nTo get an idea of how many squares you will need for each row, multiply the amount of squares in one row of the pattern by two and chain that amount. Then, chain four extra (+1, +3). Count six squares down from the last one you chained, and that is where you will place your first stitch!\nThe general idea: Repeat a standard single crochet across the row.\nEvery empty square = skip one stitch\nEvery filled square = don't skip the stitch (2 stitches to create one filled square)\nTo start a new row once you reach the end, turn your work around and chain 3. After you have completed the patterm, slip stitch into the nearest square to close off your work.\nI first learned how to filet crochet by following this tutorial on Youtube: a beginner friendly filet crochet guide"
+  },
+  {
+    "objectID": "posts/post2/index.html",
+    "href": "posts/post2/index.html",
+    "title": "EEG Motor Movement",
+    "section": "",
+    "text": "For my dataset, I chose the EEG Motor Movement/Imagery Dataset, originally collected by W. A Sarnacki and researchers at the BCI Research and Development Program at the Wadsworth Center in Albany, New York. This research was conducted to examine further how brain activity relates to physical and imagined movements, and how it can be used to develop brain-computer interfaces (BCIs). This data set is publicly available through PhysioNet The dataset’s original research publication can be found here Schalk\nThis collection took place in upstate New York, and published in 2009, although the exact dates of the recordings are not specified. The complete dataset includes EEG recordings from 109 participants performing various movement-related tasks. For my analysis, I have stuck to one recording from one participant, specifically featuring a task that involves physically opening/closing the left or right fist.\nMy data contains measurements from 64 electrodes positioned across the scalp, along with time measurements and a task annotation column. The EEG signals are measured in microvolts(µV), and the time is measured in milliseconds. Each observation represents a single time point in the recording, with EEG activity sampled 160 times per second. My converted dataset contains 20,000 observations and 66 variables.\nBecause my dataset contains 20,000 observations from a single participant, the sample is not applicable to the general population. A larger and more diverse sample of participants would be necessary to make broader conclusions. I am interested in learning about the participants’ demographic background, exactly how their EEG signals were processed, and whether there are noticeable differences in neural activity during left fist vs right fist movements.\nI am particularly interested in this dataset because it is directly related to my interest in the neuroengineering field (utilizing neuroimaging to study neuromuscular injuries and developing brain-computer interfaces). By working with real EEG data, I hope to gain a better understanding of how neural activity can be analyzed and applied to neurotechnology. I also hope to use the skills and knowledge gained from this project as a foundation for future research/personal projects, as I am pursuing a career in this field!\n\n\nHow does electrical activity in the brain change during different motor movement conditions?\n\n\n\n\n\n\n\n\n\nThis plot examines the C3 electrode specifically, which is located over the left sensorimotor cortex. The sensorimotor cortex is responsible for planning and executing voluntary motor movements. I found it interesting that the EEG amplitude fluctuates rapidly between positive and negative values rather than a consistent upwards/downwards trend. This demonstrates how dynamic neural activity can be even during a short recording period."
+  },
+  {
+    "objectID": "posts/post2/index.html#question",
+    "href": "posts/post2/index.html#question",
+    "title": "EEG Motor Movement",
+    "section": "",
+    "text": "How does electrical activity in the brain change during different motor movement conditions?\n\n\n\n\n\n\n\n\n\nThis plot examines the C3 electrode specifically, which is located over the left sensorimotor cortex. The sensorimotor cortex is responsible for planning and executing voluntary motor movements. I found it interesting that the EEG amplitude fluctuates rapidly between positive and negative values rather than a consistent upwards/downwards trend. This demonstrates how dynamic neural activity can be even during a short recording period."
+  }
+]

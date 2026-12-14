@@ -1,0 +1,57 @@
+---
+title: "My First Post"
+date: "2026-09-08"
+---
+![headerimg](header.png)
+
+# New Hobby Unlocked: Crochet
+I started my first crochet project back in *2023*. 
+
+## My Objectives for Learning Crochet
+1. Be able to make *handmade* gifts for others
+2. Gain a new hobby that is tedious, yet rewarding 
+3. Make **useful** things I could implement into my everyday life
+
+## My creations!
+- **Love letter envelope airpods case**
+![image1](loveletter.png){width="70%"}
+- **Valentines day gifts for my friends**
+![image2](pink.png){width="70%"}
+![image3](bluepurple.png){width="70%"}
+- **Miffy (bunny) stuffed pillow** (i don't have a proper photo..)
+![image4](miffy.png){width="70%"}
+- **Star beanie for my little sister**
+![image5](front.png){width="75%"}
+![image6](side.png){width="75%"}
+
+## Filet Crochet
+After spending a few years doing traditional crochet, I discovered a new trending style of crochet called *Filet Crochet*. It requires a much thinner yarn and hook, and a very special pattern that differs from traditional crochet.
+
+## Examples
+- **Cat Bookmark**
+![image7](bookmark.png){width="90%"}
+- **Hibiscus Flower**
+![image8](hibiscus.png){width="90%"}
+
+
+Materials
+---
+1. Size 10 yarn (I recommend Aunt Lydia's)
+2. 1.1-1.5 mm crochet hook
+3. Pattern of choice
+
+## Instructions for Creating a Simple Filet Crochet
+
+To get an idea of how many squares you will need for each row, `multiply` the amount of squares in one row of the pattern `by two` and chain that amount. Then, chain `four` extra (+1, +3). Count `six squares` down from the last one you chained, and that is where you will place your first stitch!
+
+The general idea: Repeat a `standard single crochet` across the row.
+```
+Every empty square = skip one stitch
+Every filled square = don't skip the stitch (2 stitches to create one filled square)
+```
+
+To start a new row once you reach the end, turn your work around and `chain 3`. 
+After you have completed the patterm, `slip stitch` into the nearest square to close off your work.
+
+I first learned how to filet crochet by following this tutorial on Youtube:
+[a beginner friendly filet crochet guide](https://youtu.be/LTDLvXqe06s?si=BxloxsvVShGLDZef)

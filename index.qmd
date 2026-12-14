@@ -1,0 +1,16 @@
+---
+title: "DATS 1001 (Fall 2026): Data Science for All"
+author: "Lily Hwang"
+listing:
+  contents: posts
+  feed: true
+  sort: "date desc"
+  type: default
+  categories: false
+  sort-ui: false
+  filter-ui: false
+page-layout: full
+title-block-banner: true
+---
+
+Hello!! Welcome to my first blog :3

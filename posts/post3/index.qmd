@@ -1,0 +1,184 @@
+---
+title: "EEG Motor Movement Statistical Analysis"
+author: "Lily Hwang"
+date: "2026-12-02"
+format: html
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+## Research Question:
+
+**Is there a difference in average EEG amplitude at electrode C3 between resting (T0) and left-fist (T1) movement conditions?**
+
+The data used in this analysis comes from the EEG Motor Movement/Imagery Dataset, publicly available through [PhysioNet](https://physionet.org/content/eegmmidb/1.0.0/S001/#files-panel). Specifically, I use Subject 1, Run 4, which contains EEG recordings during physical fist movements. Each row represents one EEG measurement taken at a single point in time, with the recording sampled at 160 Hz.
+
+For this analysis, I compare 10,080 observations from the resting condition (T0) and 5,248 observations from the left-fist movement condition (T1), giving me a total of 15,328 observations from one participant.
+
+An electroencephalogram measures electrical activity from the scalp using small sensors that detect voltage changes produced by populations of firing neurons. The C3 electrode sits over the left sensorimotor cortex, a brain region involved in planning and executing voluntary movements, directly associated with the right side of the body. Left-hand movement is more directly associated with the right sensorimotor cortex, near electrode C4. Therefore, the C3 electrode is not directly associated with left-hand movement. This is an important consideration when interpreting the results.
+
+In my previous post, the distributions of C3 amplitude across resting (T0), left-fist movement (T1), and right-fist movement (T2) looked broadly similar around 0 µV. Here, I focus on resting (T0) versus left-fist (T1) movement using a simulation-based permutation test in R with the infer package.
+
+The code loads the tidyverse and infer packages for data manipulation and simulation-based inference, reads BCI_EEG.csv from the post2 folder, renames C3.. to C3, and keeps only the T0 (rest) and T1 (left-fist movement) rows.
+
+```{r}
+library(tidyverse)
+library(infer)
+
+myData <- read_csv("BCI_EEG.csv", show_col_types = FALSE) |>
+  rename(C3 = `C3..`) |>
+  filter(task %in% c("T0", "T1"))
+```
+
+## T0 and T1 Comparison
+
+```{r}
+myData |>
+  ggplot(aes(x = task, y = C3)) +
+  geom_boxplot(fill = "lavenderblush3") +
+  labs(
+    title = "C3 EEG Amplitude During Rest and Left-Fist Movement",
+    x = "Task Condition",
+    y = "EEG Amplitude (µV)",
+    caption = "Source: PhysioNet EEG Motor Movement/Imagery Dataset, Subject 1, Run 4."
+  )
+```
+
+The boxplot shows that the distributions of C3 EEG amplitude during rest (T0) and left-fist movement (T1) are relatively similar. Both conditions have medians close to 0 µV, although T1 appears to have a slightly higher median. The interquartile ranges are also similar, suggesting that the middle 50% of EEG measurements have comparable variability across both conditions. Both groups contain numerous outliers on the positive and negative ends, indicating that some EEG measurements are considerably higher or lower than the majority of observations. Overall, the two distributions have similar spreads and shapes, with no obvious visual separation between the conditions. Although the average amplitude was 3.04 µV higher during left-fist movement, the boxplot suggests that this difference is relatively small compared to the overall variation in the measurements.
+
+## Statistical Method
+
+To test whether the average C3 signal differs between rest and left-fist movement, I use a permutation test (also called a randomization test) for a difference in means with the infer package in R.
+
+## Hypothesis
+
+Null Hypothesis (H0): There is no difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).
+
+H0 : µ1 - µ2 = 0
+
+Alternative Hypothesis (HA): There is a difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).
+
+HA : µ1 - µ2 != 0
+
+In these hypotheses, µ1 represents the population mean C3 amplitude during left-fist movement (T1), while µ2 represents the population mean during rest (T0). The null hypothesis assumes that the two population means are equal, while the alternative hypothesis predicts that they differ in either direction.
+
+## Testing
+
+A permutation test checks how unusual our actual difference looks compared with differences created purely by chance. First, we find the real difference between the average C3 amplitude during left-fist movement (T1) and rest (T0). Next, we scramble the T0 and T1 labels across the measurements and recalculate the difference in group averages, repeating that shuffle 5000 times, Those 5000 scrambled differences form a null distribution, which shows what differences look like when the task labels do not matter. Comparing our real observed difference against that distribution gives us a p-value.
+
+The code groups the data by task T0 and T1 to calculate each condition's sample size, mean amplitude, and standard deviation, runs 5000 bootstrap resamples for each group, to get 95% confidence intervals for the means, and formats the results into a summarized table.
+
+```{r}
+
+group_summary <- myData |>
+  group_by(task) |>
+  summarize(
+    n = n(),
+    mean_C3 = mean(C3),
+    sd_C3 = sd(C3)
+  )
+
+boot_T0 <- myData |>
+  filter(task == "T0") |>
+  specify(response = C3) |>
+  generate(reps = 5000, type = "bootstrap") |>
+  calculate(stat = "mean")
+
+CI_T0 <- boot_T0 |>
+  get_confidence_interval(level = 0.95)
+
+boot_T1 <- myData |>
+  filter(task == "T1") |>
+  specify(response = C3) |>
+  generate(reps = 5000, type = "bootstrap") |>
+  calculate(stat = "mean")
+
+CI_T1 <- boot_T1 |>
+  get_confidence_interval(level = 0.95)
+
+group_summary <- group_summary |>
+  mutate(
+    lower_CI = c(CI_T0$lower_ci, CI_T1$lower_ci),
+    upper_CI = c(CI_T0$upper_ci, CI_T1$upper_ci)
+  )
+  
+group_summary
+  
+```
+
+## Bootstrap Interval
+
+The 95% bootstrap confidence intervals for rest (T0) and left-fist movement (T1) do not overlap. The interval for rest ranges from -0.411 to 1.56 µV, while the interval for left-fist movement ranges from 2.24 to 4.98 µV. This suggests a difference between the estimated average C3 amplitudes of the two conditions. However, it is important to note that non-overlapping confidence intervals calculated separately for two groups are not the same as a confidence interval directly calculated for the difference between the two means.
+
+Before performing the permutation test, I first calculate the actual difference in average C3 EEG amplitude between the two conditions. I subtract the average amplitude during rest (T0) from the average amplitude during left-fist movement (T1). This gives me the observed difference that I will compare against the differences produced by random chance.
+
+```{r}
+
+observed_diff <- myData |>
+  specify(C3 ~ task) |>
+  calculate(stat = "diff in means", order = c("T1", "T0"))
+
+observed_diff
+```
+
+The average C3 EEG amplitude during rest (T0) was 0.561 µV, compared to 3.60 µV during left-fist movement (T1). This represents an observed difference of 3.04 µV, indicating that average C3 amplitude was higher during left-fist movement.
+
+Next, I create a simulated distribution of differences in means to represent what we might observe if there were actually no relationship between the task condition and EEG amplitude. This code generates 5000 simulated differences in mean C3 amplitude by randomly shuffling the task labels T0 and T1. The resulting values are stored in a variable called null_distribution, which I will use to visualize the null distribution and calculate the p-value.
+
+```{r}
+
+null_distribution <- myData |>
+  specify(C3 ~ task) |>
+  hypothesize(null = "independence") |>
+  generate(reps = 5000, type = "permute") |>
+  calculate(stat = "diff in means", order = c("T1", "T0"))
+  
+```
+
+Then, I create a histogram to visualize the 5000 simulated differences in means. Most of the simulated differences should be centered around zero because the permutation test assumes that task condition does not affect average C3 amplitude. The shaded areas show the simulated differences that are as extreme as, or more extreme than, my actual observed difference. This helps illustrate how unusual my result is under the null hypothesis.
+
+```{r}
+
+visualize(null_distribution) +
+  shade_p_value(obs_stat = observed_diff, direction = "two-sided") +
+  labs(
+    title = "Permutation Distribution of Differences in Mean C3 Amplitude",
+    x = "Difference in Means (T1 - T0)",
+    y = "Frequency"
+  )
+
+```
+
+## Results
+
+The permutation distribution is centered around zero, indicating that when the task labels are randomly shuffled, the differences in mean C3 amplitude are generally close to zero. However, my actual observed difference of 3.04 µV, represented by the red vertical line, falls far beyond the range of the simulated differences. This suggests that the observed difference is unlikely to have occurred by random chance under the null hypothesis. The positive difference also indicates that average C3 amplitude was higher during left-fist movement (T1) than during rest (T0).
+
+Finally, I calculate the p-value by comparing my observed difference in means against the simulated null distribution. The p-value represents how often the random permutations produced a difference at least as extreme as the one observed in my actual data, assuming the null hypothesis is true. Because my alternative hypothesis predicts that there could be a difference in either direction, I use a two-sided test.
+
+```{r}
+
+p_value <- null_distribution |>
+  get_p_value(
+    obs_stat = observed_diff,
+    direction = "two-sided"
+  )
+
+p_value
+
+```
+
+## Interpretation
+
+The permutation test resulted in an estimated p-value of less than 0.001. This means none of the 5000 simulated differences were as extreme as the observed difference of 3.04 µV. Since this p-value is below my significance level of 0.05, I reject the null hypothesis. This suggests there is statistically significant evidence of a difference in average C3 EEG amplitude between rest (T0) and left-fist movement (T1).
+
+Although the permutation test found a statistically significant difference (p \< 0.001), the practical significance of this result is less clear. The observed difference of 3.04 µV is relatively small compared to the standard deviation of approximately 51 µV in both conditions, meaning the difference between the group averages is small relative to the overall variation in EEG measurements. With thousands of observations, even a small difference can produce a very low p-value, so statistical significance does not necessarily indicate practical importance.
+
+## Limitations
+
+Additionally, this observed difference could be influenced by other factors. EEG signals fluctuate naturally over time, so it may cause temporal variation. Physical fist movements can introduce electrical signals from nearby muscles into the EEG recording. Small differences in electrode positioning or skin contact may also influence recorded data activity. These factors matter because a difference in recorded voltage does not necessarily represent a meaningful change in neural activity caused by the task itself.
+
+Another important consideration is the fact that all 15,328 observations come from a single participant's EEG recording, limiting how well the findings can be generalized to other individuals. Furthermore, because the recording was sampled at 160 Hz, consecutive EEG measurements are closely related over time rather than independent observations. Since T0 and T1 occur in shared time blocks, randomly permuting individual measurement labels may violate the independence assumptions of the permutation test, making the p-value less reliable. Finally, C3 measures electrical activity at only one location over the left sensorimotor region, so a difference in average voltage at this electrode does not necessarily indicate a change in overall brain activity. Further research involving more participants and additional recording locations would help determine whether this difference is meaningful and consistent across individuals.
+
+Overall, my analysis found a statistically significant difference in average C3 EEG amplitude between resting and left-fist movement conditions, with the average amplitude being higher during movement. However, the relatively small difference compared to the overall variability in EEG measurements, along with the limitations of using data from only one participant and one electrode, makes the practical significance of this finding uncertain. Further research with more participants and additional EEG electrodes would be necessary to determine whether this difference reflects a consistent change in brain activity during movement.

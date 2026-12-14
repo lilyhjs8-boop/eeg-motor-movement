@@ -1,0 +1,18 @@
+---
+title: "Lily Hwang"
+image: profile.png
+about:
+  template: solana
+  links:
+    - icon: bluesky
+      text: Bluesky
+      href: https://bsky.app/
+    - icon: linkedin
+      text: LinkedIn
+      href: https://linkedin.com/in/lilyhjs
+    - icon: github
+      text: Github
+      href: https://github.com/aguo890/neuropilot
+---
+
+Lily is a third year neuroscience student at GWU from New York City. In her free time, Lily loves painting, dancing, and playing with her cat Kiwi.
