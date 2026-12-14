@@ -1,4 +1,3 @@
-
 project:
   type: website
   output-dir: docs
@@ -11,8 +10,9 @@ website:
     right:
       - about.qmd
       - icon: github
-        href: https://github.com/lilyhjs8-boop/eeg-motor-movement
-
+        href: https://github.com/
+      - icon: bluesky
+        href: https://bsky.app/
 format:
   html:
     theme:
@@ -21,3 +21,4 @@ format:
     css: styles.css
 
 editor: visual
+

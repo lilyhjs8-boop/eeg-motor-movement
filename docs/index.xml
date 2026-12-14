@@ -6,15 +6,15 @@
       version="2.0">
 <channel>
 <title>DATS 1001</title>
-<link>https://your-website-url.example.com/</link>
-<atom:link href="https://your-website-url.example.com/index.xml" rel="self" type="application/rss+xml"/>
+<link>https://lilyhjs8-boop.github.io/eeg-motor-movement/</link>
+<atom:link href="https://lilyhjs8-boop.github.io/eeg-motor-movement/index.xml" rel="self" type="application/rss+xml"/>
 <description>A blog built with Quarto</description>
 <generator>quarto-1.9.37</generator>
 <lastBuildDate>Wed, 02 Dec 2026 05:00:00 GMT</lastBuildDate>
 <item>
   <title>EEG Motor Movement Statistical Analysis</title>
   <dc:creator>Lily Hwang</dc:creator>
-  <link>https://your-website-url.example.com/posts/post3/</link>
+  <link>https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post3/</link>
   <description><![CDATA[ 
 
 
@@ -36,7 +36,7 @@
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post3/index_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post3/index_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -90,7 +90,7 @@ Explanatory: task (factor)
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post3/index_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post3/index_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -124,13 +124,13 @@ Explanatory: task (factor)
 </section>
 
  ]]></description>
-  <guid>https://your-website-url.example.com/posts/post3/</guid>
+  <guid>https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post3/</guid>
   <pubDate>Wed, 02 Dec 2026 05:00:00 GMT</pubDate>
 </item>
 <item>
   <title>EEG Motor Movement</title>
   <dc:creator>Lily Hwang</dc:creator>
-  <link>https://your-website-url.example.com/posts/post2/</link>
+  <link>https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post2/</link>
   <description><![CDATA[ 
 
 
@@ -151,7 +151,7 @@ Explanatory: task (factor)
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post2/index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -237,7 +237,7 @@ Explanatory: task (factor)
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post2/index_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -308,7 +308,7 @@ Explanatory: task (factor)
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post2/index_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -321,7 +321,7 @@ Explanatory: task (factor)
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post2/index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post2/index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -348,12 +348,12 @@ Explanatory: task (factor)
 </section>
 
  ]]></description>
-  <guid>https://your-website-url.example.com/posts/post2/</guid>
+  <guid>https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post2/</guid>
   <pubDate>Mon, 12 Oct 2026 04:00:00 GMT</pubDate>
 </item>
 <item>
   <title>My First Post</title>
-  <link>https://your-website-url.example.com/posts/post1/</link>
+  <link>https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/</link>
   <description><![CDATA[ 
 
 
@@ -362,7 +362,7 @@ Explanatory: task (factor)
 
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://your-website-url.example.com/posts/post1/header.png" class="img-fluid figure-img"></p>
+<p><img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/header.png" class="img-fluid figure-img"></p>
 <figcaption>headerimg</figcaption>
 </figure>
 </div>
@@ -380,10 +380,10 @@ Explanatory: task (factor)
 <section id="my-creations" class="level2">
 <h2 class="anchored" data-anchor-id="my-creations">My creations!</h2>
 <ul>
-<li><strong>Love letter envelope airpods case</strong> <img src="https://your-website-url.example.com/posts/post1/loveletter.png" class="img-fluid" style="width:70.0%" alt="image1"></li>
-<li><strong>Valentines day gifts for my friends</strong> <img src="https://your-website-url.example.com/posts/post1/pink.png" class="img-fluid" style="width:70.0%" alt="image2"> <img src="https://your-website-url.example.com/posts/post1/bluepurple.png" class="img-fluid" style="width:70.0%" alt="image3"></li>
-<li><strong>Miffy (bunny) stuffed pillow</strong> (i don’t have a proper photo..) <img src="https://your-website-url.example.com/posts/post1/miffy.png" class="img-fluid" style="width:70.0%" alt="image4"></li>
-<li><strong>Star beanie for my little sister</strong> <img src="https://your-website-url.example.com/posts/post1/front.png" class="img-fluid" style="width:75.0%" alt="image5"> <img src="https://your-website-url.example.com/posts/post1/side.png" class="img-fluid" style="width:75.0%" alt="image6"></li>
+<li><strong>Love letter envelope airpods case</strong> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/loveletter.png" class="img-fluid" style="width:70.0%" alt="image1"></li>
+<li><strong>Valentines day gifts for my friends</strong> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/pink.png" class="img-fluid" style="width:70.0%" alt="image2"> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/bluepurple.png" class="img-fluid" style="width:70.0%" alt="image3"></li>
+<li><strong>Miffy (bunny) stuffed pillow</strong> (i don’t have a proper photo..) <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/miffy.png" class="img-fluid" style="width:70.0%" alt="image4"></li>
+<li><strong>Star beanie for my little sister</strong> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/front.png" class="img-fluid" style="width:75.0%" alt="image5"> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/side.png" class="img-fluid" style="width:75.0%" alt="image6"></li>
 </ul>
 </section>
 <section id="filet-crochet" class="level2">
@@ -393,8 +393,8 @@ Explanatory: task (factor)
 <section id="examples" class="level2">
 <h2 class="anchored" data-anchor-id="examples">Examples</h2>
 <ul>
-<li><strong>Cat Bookmark</strong> <img src="https://your-website-url.example.com/posts/post1/bookmark.png" class="img-fluid" style="width:90.0%" alt="image7"></li>
-<li><strong>Hibiscus Flower</strong> <img src="https://your-website-url.example.com/posts/post1/hibiscus.png" class="img-fluid" style="width:90.0%" alt="image8"></li>
+<li><strong>Cat Bookmark</strong> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/bookmark.png" class="img-fluid" style="width:90.0%" alt="image7"></li>
+<li><strong>Hibiscus Flower</strong> <img src="https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/hibiscus.png" class="img-fluid" style="width:90.0%" alt="image8"></li>
 </ul>
 </section>
 <section id="materials" class="level2">
@@ -419,7 +419,7 @@ Every filled square = don't skip the stitch (2 stitches to create one filled squ
 </section>
 
  ]]></description>
-  <guid>https://your-website-url.example.com/posts/post1/</guid>
+  <guid>https://lilyhjs8-boop.github.io/eeg-motor-movement/posts/post1/</guid>
   <pubDate>Tue, 08 Sep 2026 04:00:00 GMT</pubDate>
 </item>
 </channel>
